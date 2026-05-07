@@ -43,6 +43,11 @@ function parseJsonList(value) {
   }
 }
 
+function normalizeText(value, maxLength) {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLength);
+}
+
 router.get('/me', requireAuth, async (req, res) => {
   try {
     const [rows] = await pool.query(
@@ -53,6 +58,49 @@ router.get('/me', requireAuth, async (req, res) => {
       [req.user.id]
     );
     if (!rows.length) return res.status(404).json({ message: 'user not found' });
+
+    const user = rows[0];
+    res.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      status: user.status,
+      isVerified: Boolean(user.is_verified),
+      lastLoginAt: user.last_login_at,
+      createdAt: user.created_at,
+      updatedAt: user.updated_at,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.put('/me', requireAuth, async (req, res) => {
+  try {
+    const username = normalizeText(req.body?.username, 100);
+    const phone = normalizeText(req.body?.phone, 20);
+
+    if (!username) {
+      return res.status(400).json({ message: 'username is required' });
+    }
+
+    await pool.query(
+      `UPDATE users
+       SET username = ?, phone = ?
+       WHERE id = ?`,
+      [username, phone || null, req.user.id]
+    );
+
+    const [rows] = await pool.query(
+      `SELECT id, username, email, phone, role, status, is_verified, last_login_at, created_at, updated_at
+       FROM users
+       WHERE id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
 
     const user = rows[0];
     res.json({

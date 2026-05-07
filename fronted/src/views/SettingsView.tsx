@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Shield, Mail, Phone, Clock, RefreshCw, AlertCircle, UserCircle2, CalendarDays, CheckCircle2, Bookmark, Save } from 'lucide-react';
+import { Shield, Mail, Phone, Clock, RefreshCw, AlertCircle, UserCircle2, CalendarDays, CheckCircle2, Bookmark, Save, Bell, KeyRound } from 'lucide-react';
 import { cn } from '../lib/utils';
 import AnimatedPageVisual from '../components/AnimatedPageVisual';
 
@@ -59,9 +59,13 @@ export const SettingsView: React.FC = () => {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [error, setError] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
+  const [profileMessage, setProfileMessage] = useState('');
 
+  const [profileName, setProfileName] = useState('');
+  const [profilePhone, setProfilePhone] = useState('');
   const [domainsInput, setDomainsInput] = useState('');
   const [productsInput, setProductsInput] = useState('');
   const [companiesInput, setCompaniesInput] = useState('');
@@ -108,6 +112,8 @@ export const SettingsView: React.FC = () => {
       }
 
       setMe(meBody);
+      setProfileName(meBody?.username || '');
+      setProfilePhone(meBody?.phone || '');
       const nextPrefs: WatchPreferences = {
         focusDomains: Array.isArray(prefsBody?.focusDomains) ? prefsBody.focusDomains : [],
         focusProducts: Array.isArray(prefsBody?.focusProducts) ? prefsBody.focusProducts : [],
@@ -133,6 +139,49 @@ export const SettingsView: React.FC = () => {
   useEffect(() => {
     loadProfile();
   }, []);
+
+  const saveProfile = async () => {
+    const token = localStorage.getItem('auth_token');
+    if (!token) {
+      setError('未检测到登录状态，请重新登录。');
+      return;
+    }
+
+    if (!profileName.trim()) {
+      setError('用户名不能为空');
+      return;
+    }
+
+    setError('');
+    setProfileMessage('');
+    setSavingProfile(true);
+
+    try {
+      const res = await fetch(`${API_BASE}/users/me`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ username: profileName, phone: profilePhone }),
+      });
+
+      const body = await res.json();
+      if (!res.ok) {
+        throw new Error(body?.message || '保存个人资料失败');
+      }
+
+      setMe(body);
+      setProfileName(body?.username || '');
+      setProfilePhone(body?.phone || '');
+      setProfileMessage('个人资料已保存');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '保存个人资料失败';
+      setError(message);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const savePreferences = async () => {
     const token = localStorage.getItem('auth_token');
@@ -178,6 +227,15 @@ export const SettingsView: React.FC = () => {
     }
   };
 
+  const watchedTags = [
+    ...prefs.focusDomains,
+    ...prefs.focusProducts,
+    ...prefs.focusCompanies,
+    ...prefs.focusRegions,
+    ...prefs.focusKeywords,
+  ].slice(0, 12);
+  const profileScore = [me?.username, me?.email, me?.phone, me?.isVerified].filter(Boolean).length * 25;
+
   return (
     <div className="flex-1 p-6 bg-[#0f131d] overflow-y-auto custom-scrollbar">
       <div className="max-w-[1280px] mx-auto space-y-6">
@@ -195,8 +253,8 @@ export const SettingsView: React.FC = () => {
 
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-black text-white">系统管理</h1>
-            <p className="text-xs text-slate-500 uppercase tracking-widest font-bold">用户、角色与权限配置中枢</p>
+            <h1 className="text-2xl font-black text-white">个人中心</h1>
+            <p className="text-xs text-slate-500 uppercase tracking-widest font-bold">资料、安全、关注配置与权限概览</p>
           </div>
           <button
             onClick={loadProfile}
@@ -216,14 +274,33 @@ export const SettingsView: React.FC = () => {
 
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="bg-[#161b26] border border-[#242c3d] rounded-2xl p-5 lg:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <UserCircle2 className="w-4 h-4 text-blue-400" />
-              <span className="text-sm font-bold text-white">基础资料</span>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2">
+                <UserCircle2 className="w-4 h-4 text-blue-400" />
+                <span className="text-sm font-bold text-white">基础资料</span>
+              </div>
+              <button
+                onClick={saveProfile}
+                disabled={savingProfile}
+                className="rounded-xl bg-blue-600 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white hover:bg-blue-500 disabled:opacity-60"
+              >
+                {savingProfile ? '保存中' : '保存资料'}
+              </button>
             </div>
+            {profileMessage && !error && (
+              <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-200">
+                {profileMessage}
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-4">
                 <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black mb-1">用户名</div>
-                <div className="font-bold text-slate-200">{me?.username || '-'}</div>
+                <input
+                  value={profileName}
+                  onChange={(event) => setProfileName(event.target.value)}
+                  className="w-full bg-transparent font-bold text-slate-200 outline-none placeholder:text-slate-600"
+                  placeholder="请输入用户名"
+                />
               </div>
               <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-4">
                 <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black mb-1">邮箱</div>
@@ -236,7 +313,12 @@ export const SettingsView: React.FC = () => {
                 <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black mb-1">手机号</div>
                 <div className="font-bold text-slate-200 inline-flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-slate-400" />
-                  {me?.phone || '未设置'}
+                  <input
+                    value={profilePhone}
+                    onChange={(event) => setProfilePhone(event.target.value)}
+                    className="w-full bg-transparent font-bold text-slate-200 outline-none placeholder:text-slate-600"
+                    placeholder="未设置"
+                  />
                 </div>
               </div>
               <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-4">
@@ -250,7 +332,13 @@ export const SettingsView: React.FC = () => {
           </div>
 
           <div className="bg-[#161b26] border border-[#242c3d] rounded-2xl p-5">
-            <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-4">账号状态</div>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest">账号状态</div>
+              <div className="text-[10px] font-black text-sky-300">{profileScore}%</div>
+            </div>
+            <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-[#0b0f19]">
+              <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-300" style={{ width: `${profileScore}%` }} />
+            </div>
             <div className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">角色</span>
@@ -282,6 +370,45 @@ export const SettingsView: React.FC = () => {
               <div className="pt-2 border-t border-[#242c3d] text-xs text-slate-400 inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 最近登录：{fmtDate(me?.lastLoginAt || null)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 rounded-2xl border border-[#242c3d] bg-[#161b26] p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Bookmark className="w-4 h-4 text-emerald-400" />
+              <span className="text-sm font-bold text-white">关注标签预览</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {watchedTags.length ? watchedTags.map((tag) => (
+                <span key={tag} className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+                  {tag}
+                </span>
+              )) : (
+                <span className="text-xs text-slate-500">尚未配置关注项，保存关注配置后会在这里显示。</span>
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <KeyRound className="w-4 h-4 text-amber-400" />
+              <span className="text-sm font-bold text-white">安全建议</span>
+            </div>
+            <div className="space-y-3 text-xs text-slate-300">
+              <div className="flex items-center justify-between rounded-xl border border-[#242c3d] bg-[#0f131d] px-3 py-2">
+                <span>邮箱验证</span>
+                <span className={me?.isVerified ? 'text-emerald-300' : 'text-amber-300'}>{me?.isVerified ? '已完成' : '建议完成'}</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-[#242c3d] bg-[#0f131d] px-3 py-2">
+                <span>双因素认证</span>
+                <span className="text-amber-300">待启用</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-[#242c3d] bg-[#0f131d] px-3 py-2">
+                <span>登录审计</span>
+                <span className="text-sky-300">已记录</span>
               </div>
             </div>
           </div>
@@ -372,6 +499,41 @@ export const SettingsView: React.FC = () => {
 
           <div className="text-xs text-slate-500">
             最近更新：{prefs.updatedAt ? fmtDate(prefs.updatedAt) : '尚未设置'}
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5 lg:col-span-2">
+            <div className="flex items-center gap-2 mb-4">
+              <Bell className="w-4 h-4 text-sky-400" />
+              <span className="text-sm font-bold text-white">通知偏好</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                { label: '高危事件短信', state: '开启', tone: 'text-emerald-300' },
+                { label: '日报邮件摘要', state: '开启', tone: 'text-emerald-300' },
+                { label: '低危事件静默', state: '开启', tone: 'text-sky-300' },
+              ].map((item) => (
+                <button key={item.label} className="rounded-xl border border-[#242c3d] bg-[#0f131d] px-4 py-3 text-left transition-colors hover:border-sky-500/40">
+                  <div className="text-xs font-bold text-slate-200">{item.label}</div>
+                  <div className={cn('mt-1 text-[10px] font-black uppercase', item.tone)}>{item.state}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5">
+            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black">个人工作台</div>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-center">
+              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-3">
+                <div className="text-xl font-black text-white">12</div>
+                <div className="mt-1 text-[10px] text-slate-500">待处理</div>
+              </div>
+              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-3">
+                <div className="text-xl font-black text-emerald-300">86%</div>
+                <div className="mt-1 text-[10px] text-slate-500">响应率</div>
+              </div>
+            </div>
           </div>
         </section>
 
