@@ -370,7 +370,6 @@ function SectionBackdrop({ image, label, variant = 'routes', palette = 'harbor' 
         className={`absolute left-[7%] bottom-[12%] hidden rounded-2xl border px-4 py-3 text-xs backdrop-blur-xl lg:block ${textClass}`}
       >
         <div className="text-[10px] uppercase tracking-[0.22em] opacity-70">{label}</div>
-        <div className="mt-1 font-semibold">实时信号流入中</div>
       </motion.div>
     </div>
   );
