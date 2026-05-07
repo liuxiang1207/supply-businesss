@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" fill="none">
+  <g>
+    <rect width="1200" height="800" fill="transparent" />
+    <g transform="translate(40,40)">
+      <rect x="0" y="0" width="420" height="280" rx="16" fill="#0b2236" />
+      <g transform="translate(18,18)">
+        <circle cx="40" cy="40" r="30" fill="#27486b" />
+        <rect x="90" y="18" width="260" height="24" rx="6" fill="#12304a" />
+        <rect x="90" y="58" width="220" height="18" rx="6" fill="#0e2a45" />
+        <g transform="translate(0,100)">
+          <rect x="0" y="0" width="360" height="8" rx="4" fill="#2a4d77">
+            <animate attributeName="width" values="320;360;320" dur="4s" repeatCount="indefinite" />
+          </rect>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

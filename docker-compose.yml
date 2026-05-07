@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "biz_db"
+    volumes:
+      - ./backend/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3307:3306"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: biz_db
+      DB_USER: root
+      DB_PASSWORD: 123456
+      JWT_SECRET: devsecret
+      JWT_EXPIRES: 7d
+    depends_on:
+      - db
+    # no bind mount to preserve image node_modules
+    ports:
+      - "3000:3000"
+    command: ["npm", "run", "start"]
+
+  frontend:
+    build: ./fronted
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - ./fronted/src:/app/src
+      - ./fronted/public:/app/public
+      - ./fronted/index.html:/app/index.html
+    ports:
+      - "5173:5173"
+    command: ["npm", "run", "dev"]

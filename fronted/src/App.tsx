@@ -1,0 +1,163 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Sidebar, ViewType } from './components/Sidebar';
+import { Header } from './components/Header';
+import { DashboardView } from './views/DashboardView';
+import { RiskAnalysisView } from './views/RiskAnalysisView';
+import { MonitoringView } from './views/MonitoringView';
+import { ActionCenterView } from './views/ActionCenterView';
+import { KnowledgeBaseView } from './views/KnowledgeBaseView';
+import { SettingsView } from './views/SettingsView';
+import { AuthView } from './views/AuthView';
+import { LandingView } from './views/LandingView';
+
+const loadingSteps = ['数据源握手', '设施网络加载', '风险模型预热', '控制台就绪'];
+
+function LoadingOverlay() {
+  return (
+    <motion.div
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, filter: 'blur(10px)' }}
+      transition={{ duration: 0.55, ease: 'easeOut' }}
+      className="fixed inset-0 z-[999] flex items-center justify-center overflow-hidden bg-[#050b16] pointer-events-none"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(14,165,233,0.24),transparent_28%),radial-gradient(circle_at_78%_30%,rgba(245,158,11,0.16),transparent_24%),linear-gradient(135deg,#050b16_0%,#07162d_52%,#09111f_100%)]" />
+      <div className="absolute inset-0 loading-grid opacity-35" />
+
+      <svg className="absolute inset-0 h-full w-full opacity-70" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <filter id="loadingGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="5" floodColor="#38bdf8" floodOpacity="0.75" />
+          </filter>
+        </defs>
+        <g className="loading-routes" fill="none" strokeLinecap="round" filter="url(#loadingGlow)">
+          <path d="M120 470 C280 315, 430 380, 560 255 S850 170, 1040 290" stroke="#38bdf8" strokeWidth="3" />
+          <path d="M180 230 C380 150, 535 235, 720 205 S930 235, 1080 145" stroke="#fbbf24" strokeWidth="2" />
+          <path d="M235 565 C420 520, 610 600, 790 485 S960 410, 1100 455" stroke="#34d399" strokeWidth="2" />
+        </g>
+        {[
+          [120, 470, '#38bdf8'],
+          [560, 255, '#fbbf24'],
+          [1040, 290, '#ef4444'],
+          [720, 205, '#34d399'],
+          [790, 485, '#38bdf8'],
+        ].map(([cx, cy, color], index) => (
+          <g key={index} className="loading-node">
+            <circle cx={cx} cy={cy} r="5" fill={color as string} />
+            <circle cx={cx} cy={cy} r="18" fill="none" stroke={color as string} strokeWidth="2" opacity="0.44" />
+          </g>
+        ))}
+      </svg>
+
+      <motion.div
+        initial={{ y: 18, opacity: 0, scale: 0.98 }}
+        animate={{ y: 0, opacity: 1, scale: 1 }}
+        transition={{ duration: 0.65, ease: 'easeOut' }}
+        className="relative z-10 w-[min(92vw,560px)] rounded-[28px] border border-sky-300/18 bg-[#071426]/78 p-6 shadow-[0_30px_90px_rgba(0,0,0,0.42)] backdrop-blur-xl"
+      >
+        <div className="flex items-start justify-between gap-5">
+          <div>
+            <div className="text-[10px] uppercase tracking-[0.34em] text-sky-200">OmniRisk Command</div>
+            <div className="mt-2 text-2xl font-semibold text-white">供应链风险平台启动中</div>
+            <div className="mt-2 text-sm leading-6 text-slate-400">正在接入全球设施、航线、供应商层级与预警模型。</div>
+          </div>
+          <div className="loading-orbit h-16 w-16 shrink-0 rounded-full border border-sky-300/24 bg-sky-300/10" />
+        </div>
+
+        <div className="mt-6 overflow-hidden rounded-full border border-white/10 bg-slate-950/60 p-1">
+          <div className="loading-progress h-2 rounded-full bg-gradient-to-r from-sky-400 via-emerald-300 to-amber-300" />
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          {loadingSteps.map((step, index) => (
+            <motion.div
+              key={step}
+              initial={{ opacity: 0.35, x: -8 }}
+              animate={{ opacity: [0.35, 1, 0.55], x: 0 }}
+              transition={{ duration: 1.2, delay: index * 0.25, repeat: Infinity, repeatDelay: 1.3, ease: 'easeInOut' }}
+              className="rounded-xl border border-white/10 bg-slate-950/35 px-3 py-2 text-xs text-slate-300"
+            >
+              <span className="mr-2 font-mono text-sky-300">0{index + 1}</span>
+              {step}
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function App() {
+  const [activeView, setActiveView] = useState<ViewType>(() => {
+    const token = localStorage.getItem('auth_token');
+    return token ? 'DASHBOARD' : 'HOME';
+  });
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoaded(true), 2200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleAuth = () => {
+    setActiveView('DASHBOARD');
+  };
+
+  const handleSetView = (view: ViewType) => {
+    if (view === 'AUTH') {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_user');
+    }
+    setActiveView(view);
+  };
+
+  const renderView = () => {
+    switch (activeView) {
+      case 'HOME': return <LandingView onEnter={() => setActiveView('AUTH')} />;
+      case 'DASHBOARD': return <DashboardView />;
+      case 'ANALYSIS': return <RiskAnalysisView />;
+      case 'MONITORING': return <MonitoringView />;
+      case 'ACTION': return <ActionCenterView />;
+      case 'KNOWLEDGE': return <KnowledgeBaseView />;
+      case 'SETTINGS': return <SettingsView />;
+      default: return <DashboardView />;
+    }
+  };
+
+  if (activeView === 'AUTH') {
+    return (
+      <div className="h-screen w-full bg-[#0b0f19]">
+        <AuthView onAuth={handleAuth} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen w-full bg-[#0b0f19] overflow-x-hidden text-slate-200 selection:bg-blue-500/30 font-sans flex-col">
+      <Sidebar activeView={activeView} onSetView={handleSetView} />
+      
+      <div className="flex-1 flex flex-col min-w-0 relative">
+        <Header />
+
+        <main className="flex-1 relative">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeView}
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
+              className="min-h-full flex flex-col"
+            >
+              {renderView()}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        <AnimatePresence>{!isLoaded && <LoadingOverlay />}</AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export default App;

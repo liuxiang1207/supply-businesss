@@ -1,0 +1,502 @@
+@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-background-primary: #0f131d;
+  --color-surface-dim: #0b0f19;
+  --color-surface-bright: #161b26;
+  --color-border-subtle: #242c3d;
+  --color-accent-blue: #3b82f6;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[#07162d] text-slate-100 font-sans antialiased;
+    overflow-x: hidden;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+}
+
+.landing-shell {
+  scroll-snap-type: none;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
+  scroll-padding-top: 64px;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(32, 92, 180, 0.22), transparent 24%),
+    radial-gradient(circle at 80% 0%, rgba(9, 52, 116, 0.22), transparent 18%),
+    linear-gradient(180deg, #0a1f3d 0%, #091a33 48%, #07162d 100%);
+}
+
+.landing-cursor-glow {
+  background:
+    radial-gradient(circle at var(--cursor-x, 50%) var(--cursor-y, 30%), rgba(125, 211, 252, 0.16), transparent 18%),
+    radial-gradient(circle at calc(var(--cursor-x, 50%) + 8%) calc(var(--cursor-y, 30%) + 14%), rgba(245, 158, 11, 0.09), transparent 16%);
+  mix-blend-mode: screen;
+  will-change: background;
+}
+
+.landing-shell .page-section {
+  position: relative;
+}
+
+.landing-shell .page-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.055) 48%, transparent 56%);
+  transform: translateX(-120%);
+  animation: sectionSheen 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.landing-shell section,
+.landing-shell footer {
+  scroll-snap-align: none;
+  scroll-snap-stop: normal;
+}
+
+@media (max-width: 1024px) {
+  .landing-shell {
+    scroll-snap-type: none;
+  }
+}
+
+.blue-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.45;
+  pointer-events: none;
+  animation: drift 14s ease-in-out infinite;
+}
+
+.blue-glow-delayed {
+  animation-delay: -6s;
+}
+
+.animate-pulse {
+  animation: pulseOpacity 2.4s ease-in-out infinite;
+}
+
+@keyframes pulseOpacity {
+  0% { opacity: 0.28; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.02); }
+  100% { opacity: 0.28; transform: scale(1); }
+}
+
+.float-card {
+  animation: floatUp 7s ease-in-out infinite;
+}
+
+.float-card-delayed {
+  animation-delay: -2s;
+}
+
+.hero-routes path {
+  stroke-dasharray: 14 18;
+  animation: routeFlow 5.5s linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.hero-routes path:nth-child(2) {
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+
+.hero-routes path:nth-child(3) {
+  animation-duration: 6.4s;
+}
+
+.hero-beacon circle:nth-child(2) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beaconPulse 2.4s ease-out infinite;
+}
+
+.hero-console {
+  animation: consoleFloat 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-particles span,
+.section-particles span {
+  animation: particleFloat 6.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.section-particles span:nth-child(2n) {
+  animation-duration: 8.2s;
+}
+
+.section-particles span:nth-child(3n) {
+  animation-duration: 7.4s;
+}
+
+.hero-radar {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-radar::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(125, 211, 252, 0), rgba(125, 211, 252, 0.75), rgba(125, 211, 252, 0));
+  animation: radarSweep 2.4s linear infinite;
+}
+
+.hero-bars span {
+  animation: barLift 2.8s ease-in-out infinite;
+}
+
+.loading-grid {
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.08) 1px, transparent 1px);
+  background-size: 72px 72px;
+  animation: gridDrift 12s linear infinite;
+}
+
+.loading-routes path {
+  stroke-dasharray: 16 18;
+  animation: routeFlow 4.8s linear infinite;
+}
+
+.loading-routes path:nth-child(2) {
+  animation-duration: 6.2s;
+  animation-direction: reverse;
+}
+
+.loading-routes path:nth-child(3) {
+  animation-duration: 5.6s;
+}
+
+.loading-node circle:nth-child(2) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beaconPulse 2s ease-out infinite;
+}
+
+.loading-orbit {
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-orbit::before,
+.loading-orbit::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.loading-orbit::before {
+  inset: 7px;
+  border: 1px solid rgba(125, 211, 252, 0.25);
+}
+
+.loading-orbit::after {
+  inset: 4px;
+  background: conic-gradient(from 0deg, transparent 0 52%, rgba(125, 211, 252, 0.9) 60%, transparent 72%);
+  animation: radarSweep 1.7s linear infinite;
+}
+
+.loading-progress {
+  width: 100%;
+  transform-origin: left;
+  animation: progressLoad 2.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.page-visual-grid {
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.08) 1px, transparent 1px);
+  background-size: 54px 54px;
+  animation: gridDrift 16s linear infinite;
+}
+
+.page-visual-routes path {
+  stroke-dasharray: 12 16;
+  animation: routeFlow 6s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.52));
+}
+
+.page-visual-routes path:nth-child(2) {
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+
+.section-light-ribbons,
+.section-light-ribbons-light,
+.section-ribbon-harbor,
+.section-ribbon-clean,
+.section-ribbon-violet,
+.section-ribbon-process,
+.section-ribbon-alert,
+.section-ribbon-industry,
+.section-ribbon-data,
+.section-ribbon-secure,
+.section-ribbon-network,
+.section-ribbon-growth,
+.section-ribbon-ecosystem {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(56, 189, 248, 0.18) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(245, 158, 11, 0.14) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(14, 165, 233, 0.24), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(16, 185, 129, 0.18), transparent 24%);
+  background-size: 180% 180%, 160% 160%, 100% 100%, 100% 100%;
+  animation: ribbonSweep 12s ease-in-out infinite;
+}
+
+.section-light-ribbons-light {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(37, 99, 235, 0.16) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(245, 158, 11, 0.14) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(59, 130, 246, 0.16), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(16, 185, 129, 0.12), transparent 24%);
+}
+
+.section-ribbon-harbor {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(249, 115, 22, 0.22) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(56, 189, 248, 0.18) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(251, 146, 60, 0.22), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(14, 165, 233, 0.18), transparent 24%);
+}
+
+.section-ribbon-clean {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(37, 99, 235, 0.14) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(20, 184, 166, 0.12) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(96, 165, 250, 0.16), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(45, 212, 191, 0.12), transparent 24%);
+}
+
+.section-ribbon-violet {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(168, 85, 247, 0.2) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(34, 211, 238, 0.16) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(217, 70, 239, 0.18), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(6, 182, 212, 0.16), transparent 24%);
+}
+
+.section-ribbon-process {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(16, 185, 129, 0.16) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(245, 158, 11, 0.14) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(132, 204, 22, 0.14), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(20, 184, 166, 0.14), transparent 24%);
+}
+
+.section-ribbon-alert {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(244, 63, 94, 0.24) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(249, 115, 22, 0.22) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(239, 68, 68, 0.24), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(250, 204, 21, 0.14), transparent 24%);
+}
+
+.section-ribbon-industry {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(245, 158, 11, 0.18) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(100, 116, 139, 0.14) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(251, 146, 60, 0.16), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(148, 163, 184, 0.12), transparent 24%);
+}
+
+.section-ribbon-data {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(34, 211, 238, 0.2) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(129, 140, 248, 0.2) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(45, 212, 191, 0.16), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(99, 102, 241, 0.18), transparent 24%);
+}
+
+.section-ribbon-secure {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(52, 211, 153, 0.2) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(96, 165, 250, 0.16) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(16, 185, 129, 0.18), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(59, 130, 246, 0.14), transparent 24%);
+}
+
+.section-ribbon-network {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(96, 165, 250, 0.18) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(192, 132, 252, 0.2) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(240, 171, 252, 0.16), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(59, 130, 246, 0.16), transparent 24%);
+}
+
+.section-ribbon-growth {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(132, 204, 22, 0.2) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(250, 204, 21, 0.16) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(34, 197, 94, 0.18), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(250, 204, 21, 0.14), transparent 24%);
+}
+
+.section-ribbon-ecosystem {
+  background:
+    linear-gradient(110deg, transparent 0%, rgba(244, 114, 182, 0.2) 18%, transparent 34%),
+    linear-gradient(68deg, transparent 0%, rgba(56, 189, 248, 0.17) 26%, transparent 45%),
+    radial-gradient(circle at 78% 24%, rgba(251, 191, 36, 0.16), transparent 24%),
+    radial-gradient(circle at 18% 78%, rgba(236, 72, 153, 0.17), transparent 24%);
+}
+
+.section-scanline {
+  background: linear-gradient(180deg, transparent 0%, rgba(125, 211, 252, 0.18) 48%, transparent 100%);
+  transform: translateY(-100%);
+  animation: verticalScan 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.section-meter {
+  transform-origin: left;
+  animation: meterPulse 3.4s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, -18px, 0) scale(1.08); }
+}
+
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes routeFlow {
+  to { stroke-dashoffset: -128; }
+}
+
+@keyframes beaconPulse {
+  0% { opacity: 0.72; transform: scale(0.4); }
+  70% { opacity: 0; transform: scale(1.85); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+
+@keyframes consoleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes radarSweep {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes barLift {
+  0%, 100% { filter: brightness(0.85); transform: scaleY(0.88); transform-origin: bottom; }
+  50% { filter: brightness(1.25); transform: scaleY(1); transform-origin: bottom; }
+}
+
+@keyframes gridDrift {
+  to { background-position: 72px 72px; }
+}
+
+@keyframes progressLoad {
+  0% { transform: scaleX(0.08); }
+  45% { transform: scaleX(0.58); }
+  76% { transform: scaleX(0.82); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes ribbonSweep {
+  0%, 100% { background-position: 0% 20%, 100% 70%, 50% 50%, 50% 50%; }
+  50% { background-position: 100% 70%, 0% 30%, 50% 50%, 50% 50%; }
+}
+
+@keyframes verticalScan {
+  0%, 18% { transform: translateY(-110%); opacity: 0; }
+  38% { opacity: 0.7; }
+  72%, 100% { transform: translateY(110%); opacity: 0; }
+}
+
+@keyframes sectionSheen {
+  0%, 60% { transform: translateX(-120%); opacity: 0; }
+  72% { opacity: 1; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+@keyframes meterPulse {
+  0%, 100% { transform: scaleX(0.42); filter: brightness(0.9); }
+  50% { transform: scaleX(1); filter: brightness(1.25); }
+}
+
+@keyframes particleFloat {
+  0%, 100% { opacity: 0.18; transform: translate3d(0, 0, 0) scale(0.82); }
+  50% { opacity: 0.78; transform: translate3d(14px, -26px, 0) scale(1.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-routes path,
+  .page-visual-routes path,
+  .hero-beacon circle:nth-child(2),
+  .hero-console,
+  .hero-radar::after,
+  .hero-bars span,
+  .loading-routes path,
+  .loading-node circle:nth-child(2),
+  .loading-orbit::after,
+  .page-visual-grid,
+  .section-scanline,
+  .section-meter,
+  .hero-particles span,
+  .section-particles span,
+  .landing-shell .page-section::after {
+    animation: none !important;
+  }
+}
+
+.risk-gradient {
+  background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #ef4444 100%);
+}
+
+.map-mesh {
+  background-image: radial-gradient(circle at 2px 2px, #242c3d 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #242c3d;
+  border-radius: 4px;
+}
+
+.incident-marker {
+  background: transparent;
+  border: 0;
+}
+
+.incident-marker-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #7cb3f2;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: none;
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+/* Globe visual styles removed. Use map-specific classes/components instead. */
