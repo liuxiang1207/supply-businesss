@@ -22,11 +22,11 @@ interface SidebarProps {
 // Render a top horizontal navigation bar instead of a left sidebar
 export const Sidebar: React.FC<SidebarProps> = ({ activeView, onSetView }) => {
   const navItems = [
-    { id: 'DASHBOARD', label: '可视化仪表盘', icon: Map },
-    { id: 'ANALYSIS', label: '风险量化分析', icon: BarChart3 },
-    { id: 'MONITORING', label: '实时监测预警', icon: Activity },
-    { id: 'ACTION', label: '处置与行动中心', icon: ClipboardCheck },
-    { id: 'KNOWLEDGE', label: '复盘与知识库', icon: BookOpen },
+    { id: 'DASHBOARD', label: '全域可视化', icon: Map },
+    { id: 'ANALYSIS', label: '风险量化', icon: BarChart3 },
+    { id: 'MONITORING', label: '监测预警', icon: Activity },
+    { id: 'ACTION', label: '风险处置', icon: ClipboardCheck },
+    { id: 'KNOWLEDGE', label: '复盘知识库', icon: BookOpen },
     { id: 'SETTINGS', label: '系统管理', icon: Settings },
   ];
 
