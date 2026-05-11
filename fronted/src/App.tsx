@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sidebar, ViewType } from './components/Sidebar';
-import { Header } from './components/Header';
 import { DashboardView } from './views/DashboardView';
+import { SupplyNetworkView } from './views/SupplyNetworkView';
 import { RiskAnalysisView } from './views/RiskAnalysisView';
 import { MonitoringView } from './views/MonitoringView';
 import { ActionCenterView } from './views/ActionCenterView';
@@ -10,6 +10,7 @@ import { KnowledgeBaseView } from './views/KnowledgeBaseView';
 import { SettingsView } from './views/SettingsView';
 import { AuthView } from './views/AuthView';
 import { LandingView } from './views/LandingView';
+import { HotspotEventDetailView, HotspotEventsView, hotspotEvents } from './views/HotspotEventsView';
 
 const loadingSteps = ['数据源握手', '设施网络加载', '风险模型预热', '控制台就绪'];
 
@@ -87,12 +88,32 @@ function LoadingOverlay() {
   );
 }
 
+function ActionToast({ message }: { message: string | null }) {
+  return (
+    <AnimatePresence>
+      {message && (
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.96 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="fixed bottom-5 right-5 z-[998] max-w-[320px] rounded-2xl border border-sky-300/20 bg-[#08192d]/92 px-4 py-3 text-xs font-semibold text-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.38)] backdrop-blur-xl"
+        >
+          {message}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 function App() {
   const [activeView, setActiveView] = useState<ViewType>(() => {
-    const token = localStorage.getItem('auth_token');
-    return token ? 'DASHBOARD' : 'HOME';
+    return 'HOME';
   });
   const [isLoaded, setIsLoaded] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [selectedHotspotId, setSelectedHotspotId] = useState<string>(hotspotEvents[0]?.id || '');
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsLoaded(true), 2200);
@@ -111,12 +132,78 @@ function App() {
     setActiveView(view);
   };
 
+  const showToast = (message: string) => {
+    setToast(message);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 1800);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleGlobalClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    const actionEl = target?.closest('button, a') as HTMLElement | null;
+    if (!actionEl || actionEl.closest('.leaflet-control-attribution')) return;
+
+    if (actionEl.getAttribute('aria-disabled') === 'true' || actionEl.hasAttribute('disabled')) {
+      return;
+    }
+
+    const view = actionEl.dataset.view as ViewType | undefined;
+    const eventId = actionEl.dataset.eventId;
+    const scrollTarget = actionEl.dataset.scroll;
+    const action = actionEl.dataset.action;
+    const href = actionEl instanceof HTMLAnchorElement ? actionEl.getAttribute('href') : null;
+
+    if (view) {
+      event.preventDefault();
+      if (eventId) {
+        setSelectedHotspotId(eventId);
+      }
+      handleSetView(view);
+      showToast(`已跳转：${actionEl.dataset.label || actionEl.textContent?.trim() || '目标模块'}`);
+      return;
+    }
+
+    const hashTarget = scrollTarget || (href?.startsWith('#') ? href.slice(1) : '');
+    if (hashTarget) {
+      event.preventDefault();
+      const node = document.getElementById(hashTarget);
+      if (node) {
+        node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showToast(`已定位：${actionEl.dataset.label || actionEl.textContent?.trim() || hashTarget}`);
+      }
+      return;
+    }
+
+    if (action) {
+      showToast(action);
+      return;
+    }
+
+    if (actionEl.tagName === 'BUTTON' && (actionEl as HTMLButtonElement).type !== 'submit') {
+      const label = actionEl.getAttribute('aria-label') || actionEl.textContent?.trim() || '操作';
+      showToast(`已触发：${label}`);
+    }
+  };
+
   const renderView = () => {
     switch (activeView) {
       case 'HOME': return <LandingView onEnter={() => setActiveView('AUTH')} />;
       case 'DASHBOARD': return <DashboardView />;
+      case 'SUPPLY_NETWORK': return <SupplyNetworkView />;
       case 'ANALYSIS': return <RiskAnalysisView />;
-      case 'MONITORING': return <MonitoringView />;
+      case 'MONITORING': return <MonitoringView focusEventId={selectedHotspotId} />;
+      case 'HOTSPOTS': return <HotspotEventsView />;
+      case 'HOTSPOT_DETAIL': return <HotspotEventDetailView eventId={selectedHotspotId} />;
       case 'ACTION': return <ActionCenterView />;
       case 'KNOWLEDGE': return <KnowledgeBaseView />;
       case 'SETTINGS': return <SettingsView />;
@@ -126,23 +213,22 @@ function App() {
 
   if (activeView === 'AUTH') {
     return (
-      <div className="h-screen w-full bg-[#0b0f19]">
+      <div onClickCapture={handleGlobalClick} className="h-screen w-full bg-[#0b0f19]">
         <AuthView onAuth={handleAuth} />
+        <ActionToast message={toast} />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-[#0b0f19] overflow-x-hidden text-slate-200 selection:bg-blue-500/30 font-sans flex-col">
+    <div onClickCapture={handleGlobalClick} className="flex min-h-screen w-full bg-[#0b0f19] overflow-x-hidden text-slate-200 selection:bg-blue-500/30 font-sans flex-col">
       <Sidebar activeView={activeView} onSetView={handleSetView} />
-      
-      <div className="flex-1 flex flex-col min-w-0 relative">
-        <Header />
 
+      <div className="flex-1 flex flex-col min-w-0 relative">
         <main className="flex-1 relative">
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeView}
+              key={`${activeView}-${activeView === 'HOTSPOT_DETAIL' ? selectedHotspotId : ''}`}
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -10 }}
@@ -155,6 +241,7 @@ function App() {
         </main>
 
         <AnimatePresence>{!isLoaded && <LoadingOverlay />}</AnimatePresence>
+        <ActionToast message={toast} />
       </div>
     </div>
   );

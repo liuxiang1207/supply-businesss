@@ -16,21 +16,69 @@ import {
 import { cn } from '../lib/utils';
 import AnimatedPageVisual from '../components/AnimatedPageVisual';
 
+const knowledgeQuickStats = [
+  { label: '可复用 SOP', value: '328', icon: BookOpen, tone: 'text-blue-300' },
+  { label: '复盘完成率', value: '94%', icon: CheckCircle2, tone: 'text-emerald-300' },
+  { label: '本周引用', value: '1.2k', icon: BarChart2, tone: 'text-amber-300' },
+  { label: '最近更新', value: '3h', icon: History, tone: 'text-rose-300' },
+];
+
 export const KnowledgeBaseView: React.FC = () => {
   return (
     <div className="flex-1 p-6 bg-[#0f131d] overflow-y-auto custom-scrollbar">
       <div className="max-w-[1400px] mx-auto space-y-8">
         <AnimatedPageVisual
           title="复盘知识库动态沉淀"
-          subtitle="把处置记录、SOP、专家共识和事件复盘沉淀为可搜索、可复用、可导出的知识资产。"
+          subtitle="SOP、复盘与经验策略统一沉淀。"
           image="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1800&q=85"
           tone="emerald"
+          visual="knowledge"
           stats={[
             { label: '报告', value: '1284' },
             { label: '知识', value: '4510' },
             { label: '完成', value: '94%' },
           ]}
         />
+
+        <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+          <div className="xl:col-span-7 rounded-2xl border border-[#242c3d] bg-[#161b26] p-4">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-slate-500">知识检索工作台</div>
+                <div className="mt-1 text-sm font-semibold text-white">按事件、区域、物料和处置方案快速定位经验</div>
+              </div>
+              <button className="inline-flex items-center gap-2 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-blue-200">
+                <ExternalLink className="h-3.5 w-3.5" />
+                导出知识包
+              </button>
+            </div>
+            <div className="relative mt-4">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <input
+                className="w-full rounded-2xl border border-[#242c3d] bg-[#0b0f19] py-3 pl-10 pr-4 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-emerald-400/40"
+                placeholder="搜索：苏伊士、港口拥堵、替代供应商、海运 SOP"
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-widest">
+              {['全部', '高频 SOP', '复盘报告', '专家共识', '待补充'].map((tag, index) => (
+                <button key={tag} className={cn('rounded-full border px-3 py-1.5', index === 0 ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200' : 'border-[#242c3d] bg-[#0b0f19] text-slate-500 hover:text-slate-200')}>
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="xl:col-span-5 grid grid-cols-2 gap-3">
+            {knowledgeQuickStats.map((item) => (
+              <div key={item.label} className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-4">
+                <div className="flex items-center justify-between">
+                  <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500">{item.label}</div>
+                  <item.icon className={cn('h-4 w-4', item.tone)} />
+                </div>
+                <div className="mt-2 text-2xl font-black text-white">{item.value}</div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Statistics Header */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -68,7 +68,7 @@ export default function HeroBanner() {
             Global Supply Risk Command
           </motion.div>
           <motion.h1 initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.85 }} className="mt-5 text-4xl lg:text-6xl font-semibold leading-tight">供应链风险预警平台</motion.h1>
-          <motion.p initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.12, duration: 0.8 }} className="mt-5 max-w-xl text-base leading-8 text-slate-200">实时洞察全球设施、航线、供应商和外部事件，用动态地图、预警流和处置闭环保障供应链连续性。</motion.p>
+          <motion.p initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.12, duration: 0.8 }} className="mt-5 max-w-xl text-base leading-8 text-slate-200">看见风险，快速预警，闭环处置。</motion.p>
 
           <div className="mt-7 flex flex-wrap gap-3">
             <motion.a whileHover={{ scale: 1.03, y: -2 }} className="px-5 py-3 rounded-md bg-sky-500 text-slate-950 font-semibold shadow-[0_18px_45px_rgba(14,165,233,0.28)]">立即体验</motion.a>

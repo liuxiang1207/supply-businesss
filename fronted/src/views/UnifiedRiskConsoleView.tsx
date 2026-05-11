@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, BarChart3, MapPinned, Radar, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Flame, MapPinned, Radar, ShieldCheck, Zap } from 'lucide-react';
 import { cn } from '../lib/utils';
 import GlobalAlertMap from '../components/GlobalAlertMap';
 import AnimatedPageVisual from '../components/AnimatedPageVisual';
@@ -9,6 +9,7 @@ type UnifiedRiskConsoleViewProps = {
   subtitle: string;
   accentLabel: string;
   hideHeader?: boolean;
+  focusEventId?: string | null;
 };
 
 const statusCards = [
@@ -36,7 +37,13 @@ const actionRows = [
   { title: '供应商异常触发', state: '待确认' },
 ];
 
-export default function UnifiedRiskConsoleView({ title, subtitle, accentLabel, hideHeader = false }: UnifiedRiskConsoleViewProps) {
+const controlRows = [
+  { label: '区域定位', value: '全球 / 亚太 / 欧非中东' },
+  { label: '图层开关', value: '设施、航线、风险区' },
+  { label: '刷新频率', value: '5 分钟自动同步' },
+];
+
+export default function UnifiedRiskConsoleView({ title, subtitle, accentLabel, hideHeader = false, focusEventId = null }: UnifiedRiskConsoleViewProps) {
   return (
     <div className="min-h-full bg-[#0a0e18] px-4 py-4 lg:px-5 lg:py-5">
       <div className="mx-auto max-w-[1600px] space-y-5">
@@ -49,6 +56,10 @@ export default function UnifiedRiskConsoleView({ title, subtitle, accentLabel, h
                 <div className="mt-2 text-sm text-slate-400 max-w-4xl">{subtitle}</div>
               </div>
               <div className="hidden md:flex items-center gap-2 text-[10px] uppercase font-black tracking-[0.18em] text-slate-400">
+                <button data-view="HOTSPOTS" data-label="热点事件中心" className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1.5 text-rose-100 hover:bg-rose-500/15">
+                  <Flame className="h-3.5 w-3.5" />
+                  热点事件
+                </button>
                 <span className="rounded-full border border-[#2a4d77]/20 bg-[#0b1d33] px-3 py-1.5">Global Live</span>
                 <span className="rounded-full border border-[#2a4d77]/20 bg-[#0b1d33] px-3 py-1.5">24/7</span>
               </div>
@@ -58,9 +69,10 @@ export default function UnifiedRiskConsoleView({ title, subtitle, accentLabel, h
 
         <AnimatedPageVisual
           title="全球监测与实时预警"
-          subtitle="汇聚港口、天气、航线、政策与供应商事件，持续扫描异常信号并推送分级预警。"
+          subtitle="实时扫描异常信号，分级推送预警。"
           image="https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=1800&q=85"
           tone="rose"
+          visual="radar"
           stats={[
             { label: '事件', value: '32' },
             { label: '高危', value: '12' },
@@ -80,6 +92,24 @@ export default function UnifiedRiskConsoleView({ title, subtitle, accentLabel, h
           ))}
         </section>
 
+        <section className="grid grid-cols-1 gap-3 lg:grid-cols-4">
+          <button data-view="HOTSPOTS" data-label="热点事件中心" className="rounded-2xl border border-rose-400/25 bg-[linear-gradient(135deg,rgba(244,63,94,0.18),rgba(15,23,42,0.78))] px-4 py-3 text-left transition-colors hover:border-rose-300/45">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.2em] text-rose-200">热点事件</div>
+                <div className="mt-1 text-sm font-semibold text-white">查看事件列表与详情</div>
+              </div>
+              <Flame className="h-4 w-4 text-rose-300" />
+            </div>
+          </button>
+          {controlRows.map((row) => (
+            <div key={row.label} className="rounded-2xl border border-[#242c3d] bg-[#161b26] px-4 py-3">
+              <div className="text-[10px] uppercase tracking-[0.2em] text-slate-500">{row.label}</div>
+              <div className="mt-1 text-sm font-semibold text-slate-100">{row.value}</div>
+            </div>
+          ))}
+        </section>
+
         <section className="rounded-[28px] border border-[#242c3d] bg-[#0b0f19] overflow-hidden">
           <div className="px-4 py-3 border-b border-[#242c3d]/70 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-[10px] uppercase font-black tracking-[0.18em] text-slate-500">
@@ -93,7 +123,7 @@ export default function UnifiedRiskConsoleView({ title, subtitle, accentLabel, h
             </div>
           </div>
           <div className="p-3 h-[56vh] min-h-[420px] max-h-[520px]">
-            <GlobalAlertMap compact />
+            <GlobalAlertMap compact focusEventId={focusEventId} />
           </div>
         </section>
 
@@ -184,12 +214,12 @@ export default function UnifiedRiskConsoleView({ title, subtitle, accentLabel, h
             </div>
             <div className="mt-3 grid gap-2">
               {[
-                '查看热区明细',
-                '进入行动中心',
-                '导出当前快照',
+                { label: '查看热点事件', view: 'HOTSPOTS', action: undefined },
+                { label: '进入行动中心', view: 'ACTION', action: undefined },
+                { label: '导出当前快照', view: undefined, action: '地图快照已加入导出队列' },
               ].map((item) => (
-                <button key={item} className="w-full rounded-xl border border-[#242c3d] bg-[#0b0f19]/55 px-3 py-2 text-left text-xs text-slate-200 hover:bg-[#111827] transition-colors">
-                  {item}
+                <button key={item.label} data-view={item.view} data-label={item.label} data-action={item.action} className="w-full rounded-xl border border-[#242c3d] bg-[#0b0f19]/55 px-3 py-2 text-left text-xs text-slate-200 hover:bg-[#111827] transition-colors">
+                  {item.label}
                 </button>
               ))}
             </div>

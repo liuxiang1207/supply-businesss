@@ -14,7 +14,7 @@ import {
   PolarAngleAxis, 
   PolarRadiusAxis 
 } from 'recharts';
-import { TrendingUp, AlertCircle, Shield, Globe, Activity, Terminal } from 'lucide-react';
+import { TrendingUp, AlertCircle, Shield, Globe, Activity, Terminal, Calculator, FileDown, SlidersHorizontal, Gauge, Package } from 'lucide-react';
 import { cn } from '../lib/utils';
 import AnimatedPageVisual from '../components/AnimatedPageVisual';
 
@@ -55,6 +55,33 @@ const configRows = [
   { name: '财务风险阈值', value: '65', note: '触发黄灯预警' },
 ];
 
+const modelSteps = [
+  { label: '数据清洗', value: '完成', tone: 'text-emerald-400' },
+  { label: '权重校准', value: '进行中', tone: 'text-amber-400' },
+  { label: '压力测试', value: '12 组', tone: 'text-sky-400' },
+  { label: '报告生成', value: '待导出', tone: 'text-slate-300' },
+];
+
+const weightMix = [
+  { label: '地缘政治', value: 28, color: 'bg-red-500' },
+  { label: '运营交付', value: 22, color: 'bg-amber-500' },
+  { label: '财务韧性', value: 18, color: 'bg-sky-500' },
+  { label: '合规环境', value: 17, color: 'bg-emerald-500' },
+  { label: '网络安全', value: 15, color: 'bg-violet-500' },
+];
+
+const explainRows = [
+  { title: '苏伊士通行压力', desc: '航线排队时长和保险费率同步抬升，是本轮评分上行的主因。', score: '+14.2' },
+  { title: '关键供应商交付波动', desc: '华南制造集群排产恢复，但替代料认证仍存在 3 天窗口。', score: '+5.1' },
+  { title: '库存缓冲改善', desc: '欧洲仓安全库存补足，抵消部分运输风险。', score: '-2.4' },
+];
+
+const productScoreRows = [
+  { name: '动力电池模组', code: 'HS 8507', score: 82, supply: 74, logistics: 88, inventory: 62, price: 55, factor: '港口拥堵 + 电芯供应波动' },
+  { name: '车规级芯片', code: 'HS 8542', score: 76, supply: 91, logistics: 54, inventory: 70, price: 64, factor: '核心供应商交付延迟' },
+  { name: '铜精矿', code: 'HS 2603', score: 64, supply: 58, logistics: 69, inventory: 52, price: 81, factor: '价格波动与拉美运输扰动' },
+];
+
 const StatCard = ({ title, value, change, icon: Icon, color }: any) => (
   <div className="bg-[#161b26] border border-[#242c3d] p-5 rounded-2xl">
     <div className="flex justify-between items-start mb-3">
@@ -76,9 +103,10 @@ export const RiskAnalysisView: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-6">
         <AnimatedPageVisual
           title="风险量化模型运行视图"
-          subtitle="把财务、运营、地缘政治、合规、环境与网络安全等维度转化为可解释评分，辅助研判和导出报告。"
+          subtitle="多维风险评分，快速定位根因。"
           image="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1800&q=85"
           tone="amber"
+          visual="model"
           stats={[
             { label: '评分', value: '68.4' },
             { label: '模型', value: '6' },
@@ -86,12 +114,56 @@ export const RiskAnalysisView: React.FC = () => {
           ]}
         />
 
-        <div className="flex flex-wrap gap-2 text-[10px] uppercase font-black tracking-widest text-slate-500">
-          <a href="#analysis-overview" className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20">评估总览</a>
-          <a href="#facility-detail" className="px-3 py-1 rounded-full bg-[#161b26] border border-[#242c3d] hover:text-slate-200">单设施详情</a>
-          <a href="#quant-calc" className="px-3 py-1 rounded-full bg-[#161b26] border border-[#242c3d] hover:text-slate-200">量化评估计算</a>
-          <a href="#history-config" className="px-3 py-1 rounded-full bg-[#161b26] border border-[#242c3d] hover:text-slate-200">历史与参数配置</a>
-        </div>
+        <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+          <div className="xl:col-span-8 rounded-2xl border border-[#242c3d] bg-[#161b26] p-4">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-slate-500">模型工作区</div>
+                <div className="mt-1 text-sm font-semibold text-white">按区域、对象和时间窗口切换评估口径</div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {['全球', '亚太', '欧非中东', '北美'].map((item, index) => (
+                  <button
+                    key={item}
+                    className={cn(
+                      'rounded-xl border px-3 py-2 text-[10px] font-black uppercase tracking-widest transition-colors',
+                      index === 0 ? 'border-amber-400/30 bg-amber-400/10 text-amber-200' : 'border-[#242c3d] bg-[#0b0f19] text-slate-400 hover:text-slate-100'
+                    )}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <a href="#analysis-overview" className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1.5 text-blue-300">评估总览</a>
+              <a href="#facility-detail" className="rounded-full border border-[#242c3d] bg-[#0b0f19] px-3 py-1.5 hover:text-slate-200">单设施详情</a>
+              <a href="#quant-calc" className="rounded-full border border-[#242c3d] bg-[#0b0f19] px-3 py-1.5 hover:text-slate-200">量化计算</a>
+              <a href="#history-config" className="rounded-full border border-[#242c3d] bg-[#0b0f19] px-3 py-1.5 hover:text-slate-200">参数配置</a>
+            </div>
+          </div>
+          <div className="xl:col-span-4 rounded-2xl border border-[#242c3d] bg-[#161b26] p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-slate-500">快捷操作</div>
+                <div className="mt-1 text-sm font-semibold text-white">评估、校准、导出</div>
+              </div>
+              <Gauge className="h-4 w-4 text-amber-400" />
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {[
+                { label: '重算', icon: Calculator },
+                { label: '调参', icon: SlidersHorizontal },
+                { label: '报告', icon: FileDown },
+              ].map((item) => (
+                <button key={item.label} className="flex flex-col items-center gap-1 rounded-xl border border-[#242c3d] bg-[#0b0f19] px-3 py-3 text-[10px] font-black text-slate-300 hover:border-amber-400/30 hover:text-amber-200">
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
         <section id="analysis-overview" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-4 bg-[#161b26] border border-[#242c3d] p-8 rounded-3xl border-l-[6px] border-amber-500 shadow-2xl flex flex-col justify-between">
@@ -102,7 +174,7 @@ export const RiskAnalysisView: React.FC = () => {
                 中度风险警告
               </div>
               <p className="text-slate-400 text-sm leading-relaxed">
-                欧非中东航线的地缘政治紧张局势导致海运航线风险激增 12%。
+                欧非中东航线风险上升 12%。
               </p>
             </div>
             <div className="mt-8">
@@ -187,6 +259,58 @@ export const RiskAnalysisView: React.FC = () => {
           </div>
         </section>
 
+        <section className="rounded-3xl border border-[#242c3d] bg-[#161b26] p-6">
+          <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-amber-300" />
+                <h3 className="text-lg font-bold text-white">产品风险评分</h3>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">按产品拆解供应、物流、库存、价格风险</p>
+            </div>
+            <button data-action="产品风险评分报告已加入导出队列" className="w-fit rounded-xl border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-amber-100 hover:border-amber-300/45">
+              导出产品评分
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
+            {productScoreRows.map((product) => (
+              <div key={product.name} className="rounded-2xl border border-[#242c3d] bg-[#0b0f19]/62 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-bold text-slate-100">{product.name}</div>
+                    <div className="mt-1 text-[10px] font-mono text-slate-500">{product.code}</div>
+                  </div>
+                  <div className={cn('text-2xl font-black', product.score >= 80 ? 'text-rose-300' : product.score >= 70 ? 'text-amber-300' : 'text-sky-300')}>
+                    {product.score}
+                  </div>
+                </div>
+                <div className="mt-4 space-y-3">
+                  {[
+                    ['供应', product.supply, 'bg-rose-400'],
+                    ['物流', product.logistics, 'bg-amber-400'],
+                    ['库存', product.inventory, 'bg-sky-400'],
+                    ['价格', product.price, 'bg-emerald-400'],
+                  ].map(([label, value, color]) => (
+                    <div key={label as string}>
+                      <div className="mb-1 flex items-center justify-between text-[10px]">
+                        <span className="font-bold text-slate-300">{label}</span>
+                        <span className="font-mono text-slate-500">{value}</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[#161b26]">
+                        <div className={cn('h-full rounded-full', color as string)} style={{ width: `${value}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 rounded-xl border border-[#242c3d] bg-[#161b26] px-3 py-2 text-[10px] text-slate-400">
+                  主因：{product.factor}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section id="facility-detail" className="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <div className="xl:col-span-5 bg-[#161b26] border border-[#242c3d] p-6 rounded-3xl space-y-5">
             <div>
@@ -205,9 +329,19 @@ export const RiskAnalysisView: React.FC = () => {
               ))}
             </div>
             <div className="bg-[#0b0f19]/60 border border-[#242c3d] rounded-2xl p-4">
-              <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-3">指标占比</div>
-              <div className="h-40 rounded-xl border border-dashed border-[#242c3d] flex items-center justify-center text-xs text-slate-600">
-                饼图占位（指标占比）
+              <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest mb-3">指标权重占比</div>
+              <div className="space-y-3">
+                {weightMix.map((item) => (
+                  <div key={item.label}>
+                    <div className="mb-1 flex items-center justify-between text-[10px]">
+                      <span className="font-bold text-slate-300">{item.label}</span>
+                      <span className="font-mono text-slate-500">{item.value}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-[#161b26]">
+                      <div className={cn('h-full rounded-full', item.color)} style={{ width: `${item.value}%` }} />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -252,6 +386,53 @@ export const RiskAnalysisView: React.FC = () => {
             <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest">恢复周期</div>
             <div className="mt-3 text-3xl font-bold text-white">12 天</div>
             <p className="mt-2 text-xs text-slate-400">预计恢复至 80% 产能</p>
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div className="xl:col-span-4 bg-[#161b26] border border-[#242c3d] rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-white">模型运行编排</h3>
+                <p className="text-xs text-slate-500">从数据到报告的当前链路</p>
+              </div>
+              <Activity className="h-4 w-4 text-amber-400" />
+            </div>
+            <div className="mt-5 space-y-3">
+              {modelSteps.map((step, index) => (
+                <div key={step.label} className="flex items-center gap-3 rounded-2xl border border-[#242c3d] bg-[#0b0f19]/60 p-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-400/20 bg-amber-400/10 text-[10px] font-black text-amber-200">
+                    {index + 1}
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-xs font-bold text-slate-200">{step.label}</div>
+                    <div className={cn('mt-0.5 text-[10px] font-black', step.tone)}>{step.value}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="xl:col-span-8 bg-[#161b26] border border-[#242c3d] rounded-3xl p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-white">评分解释与贡献因子</h3>
+                <p className="text-xs text-slate-500">把模型结果拆成可追溯的业务原因</p>
+              </div>
+              <button className="rounded-xl border border-[#242c3d] bg-[#0b0f19] px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-white">
+                查看证据链
+              </button>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+              {explainRows.map((row) => (
+                <div key={row.title} className="rounded-2xl border border-[#242c3d] bg-[#0b0f19]/60 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-sm font-bold text-white">{row.title}</div>
+                    <div className={cn('font-mono text-xs font-black', row.score.startsWith('-') ? 'text-emerald-400' : 'text-red-400')}>{row.score}</div>
+                  </div>
+                  <p className="mt-3 text-xs leading-6 text-slate-400">{row.desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

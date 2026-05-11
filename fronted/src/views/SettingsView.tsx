@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Shield, Mail, Phone, Clock, RefreshCw, AlertCircle, UserCircle2, CalendarDays, CheckCircle2, Bookmark, Save, Bell, KeyRound } from 'lucide-react';
+import { Shield, Mail, Phone, Clock, RefreshCw, AlertCircle, UserCircle2, CalendarDays, CheckCircle2, Bookmark, Save, KeyRound } from 'lucide-react';
 import { cn } from '../lib/utils';
 import AnimatedPageVisual from '../components/AnimatedPageVisual';
 
@@ -502,26 +502,7 @@ export const SettingsView: React.FC = () => {
           </div>
         </section>
 
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5 lg:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <Bell className="w-4 h-4 text-sky-400" />
-              <span className="text-sm font-bold text-white">通知偏好</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {[
-                { label: '高危事件短信', state: '开启', tone: 'text-emerald-300' },
-                { label: '日报邮件摘要', state: '开启', tone: 'text-emerald-300' },
-                { label: '低危事件静默', state: '开启', tone: 'text-sky-300' },
-              ].map((item) => (
-                <button key={item.label} className="rounded-xl border border-[#242c3d] bg-[#0f131d] px-4 py-3 text-left transition-colors hover:border-sky-500/40">
-                  <div className="text-xs font-bold text-slate-200">{item.label}</div>
-                  <div className={cn('mt-1 text-[10px] font-black uppercase', item.tone)}>{item.state}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
+        <section className="grid grid-cols-1 gap-4">
           <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5">
             <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black">个人工作台</div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-center">

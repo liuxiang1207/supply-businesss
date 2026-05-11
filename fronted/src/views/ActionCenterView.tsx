@@ -4,21 +4,71 @@ import { Share2, PlaneTakeoff, Train, Hourglass, Plus, Filter, CheckCircle2, Ale
 import { cn } from '../lib/utils';
 import AnimatedPageVisual from '../components/AnimatedPageVisual';
 
+const responseStages = [
+  { label: '发现', value: '00:04', tone: 'text-sky-300' },
+  { label: '研判', value: '00:18', tone: 'text-amber-300' },
+  { label: '决策', value: '00:42', tone: 'text-blue-300' },
+  { label: '执行', value: '进行中', tone: 'text-emerald-300' },
+];
+
+const actionMetrics = [
+  { label: '平均响应', value: '14 分钟', icon: Timer },
+  { label: '高危待办', value: '2 项', icon: AlertCircle },
+  { label: '今日完成', value: '9 项', icon: CheckCircle2 },
+];
+
 export const ActionCenterView: React.FC = () => {
   return (
     <div className="flex-1 p-6 bg-[#0f131d] overflow-y-auto custom-scrollbar">
       <div className="max-w-[1400px] mx-auto space-y-8">
         <AnimatedPageVisual
           title="风险处置中心动态指挥"
-          subtitle="从事件洞察、方案推荐到工单执行追踪，将跨部门响应流程压缩到一个可视化工作台。"
+          subtitle="事件研判、方案推荐、工单执行闭环。"
           image="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=1800&q=85"
           tone="blue"
+          visual="workflow"
           stats={[
             { label: '方案', value: '3' },
             { label: '工单', value: '6' },
             { label: '逾期', value: '1' },
           ]}
         />
+
+        <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+          <div className="xl:col-span-7 rounded-2xl border border-[#242c3d] bg-[#161b26] p-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.22em] text-slate-500">处置流程</div>
+                <div className="mt-1 text-sm font-semibold text-white">从发现到执行的闭环进度</div>
+              </div>
+              <button className="rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-blue-200">
+                启动联动
+              </button>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {responseStages.map((stage, index) => (
+                <div key={stage.label} className="relative rounded-2xl border border-[#242c3d] bg-[#0b0f19]/70 p-4">
+                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">0{index + 1}</div>
+                  <div className="mt-2 text-sm font-bold text-white">{stage.label}</div>
+                  <div className={cn('mt-1 text-xs font-black', stage.tone)}>{stage.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="xl:col-span-5 grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-1">
+            {actionMetrics.map((item) => (
+              <div key={item.label} className="flex items-center gap-3 rounded-2xl border border-[#242c3d] bg-[#161b26] p-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/20 bg-blue-400/10">
+                  <item.icon className="h-4 w-4 text-blue-300" />
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500">{item.label}</div>
+                  <div className="mt-1 text-lg font-bold text-white">{item.value}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Incident Summary Card */}
         <section className="bg-[#161b26] border border-[#242c3d] rounded-2xl overflow-hidden shadow-2xl">
@@ -49,7 +99,7 @@ export const ActionCenterView: React.FC = () => {
                      <div className="bg-red-500 h-full w-[85%] shadow-[0_0_10px_#ef4444]" />
                    </div>
                    <p className="text-xs text-slate-500 leading-relaxed">
-                     入口处瓶颈导致高优先级延误。预计恢复时间超过 72 小时。中欧枢纽面临潜在缺货风险。
+                     高优延误，预计 72 小时恢复。
                    </p>
                 </div>
               </div>
@@ -86,9 +136,9 @@ export const ActionCenterView: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { title: '空运分流策略', icon: PlaneTakeoff, tag: '速度最优', color: 'text-blue-400', bg: 'bg-blue-400', desc: '在塞得港卸下关键库存，通过空运中转至卢森堡枢纽。完全消除缺货风险。', impact: '增加 $240,000', recovery: '12 小时', type: 'primary' },
-              { title: '多式联运铁路切换', icon: Train, tag: '均衡方案', color: 'text-secondary', bg: 'bg-secondary', desc: '将船只重定向至备用泊位；将高优先级集装箱转移至“丝绸之路”铁路走廊。', impact: '增加 $45,000', recovery: '48 小时', type: 'featured' },
-              { title: '缓冲等待策略', icon: Hourglass, tag: '成本最低', color: 'text-slate-500', bg: 'bg-slate-500', desc: '保持当前路径，等待运河疏通。利用目的地安全库存。', impact: '$0', recovery: '96+ 小时', type: 'secondary' },
+              { title: '空运分流策略', icon: PlaneTakeoff, tag: '速度最优', color: 'text-blue-400', bg: 'bg-blue-400', desc: '关键库存空运补位。', impact: '增加 $240,000', recovery: '12 小时', type: 'primary' },
+              { title: '多式联运铁路切换', icon: Train, tag: '均衡方案', color: 'text-secondary', bg: 'bg-secondary', desc: '备用泊位 + 铁路走廊。', impact: '增加 $45,000', recovery: '48 小时', type: 'featured' },
+              { title: '缓冲等待策略', icon: Hourglass, tag: '成本最低', color: 'text-slate-500', bg: 'bg-slate-500', desc: '维持路径，消耗安全库存。', impact: '$0', recovery: '96+ 小时', type: 'secondary' },
             ].map((card, i) => (
               <div 
                 key={i} 

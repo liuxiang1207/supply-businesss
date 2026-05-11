@@ -205,7 +205,7 @@ export const AuthView: React.FC<{ onAuth: () => void }> = ({ onAuth }) => {
                       </div>
                       <span className="text-[11px] font-bold text-slate-500 group-hover:text-slate-300">保持通道开启</span>
                    </label>
-                   <button className="text-[11px] font-bold text-blue-500 hover:underline">忘记访问密钥？</button>
+                   <button type="button" data-action="已发送访问密钥找回指引" className="text-[11px] font-bold text-blue-500 hover:underline">忘记访问密钥？</button>
                 </div>
 
                 <button type="submit" className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-[0.3em] transition-all active:scale-[0.98] shadow-2xl shadow-blue-500/20 flex items-center justify-center gap-2">
@@ -229,7 +229,7 @@ export const AuthView: React.FC<{ onAuth: () => void }> = ({ onAuth }) => {
                    { label: '云端网桥', icon: Smartphone, color: 'text-emerald-400' },
                    { label: '安全令牌', icon: Shield, color: 'text-indigo-400' },
                  ].map((social, i) => (
-                   <button key={i} className="flex items-center justify-center gap-3 bg-[#0b0f19] border border-[#242c3d] py-3 rounded-2xl hover:bg-[#1c2433] transition-all group active:scale-95">
+                   <button key={i} type="button" data-action={`${social.label}验证通道已打开`} className="flex items-center justify-center gap-3 bg-[#0b0f19] border border-[#242c3d] py-3 rounded-2xl hover:bg-[#1c2433] transition-all group active:scale-95">
                      <social.icon className={cn("w-4 h-4 group-hover:scale-110 transition-transform", social.color)} />
                      <span className="text-[10px] font-black uppercase text-slate-300">{social.label}</span>
                    </button>
@@ -238,6 +238,7 @@ export const AuthView: React.FC<{ onAuth: () => void }> = ({ onAuth }) => {
 
               <div className="mt-10 text-center">
                 <button 
+                  type="button"
                   onClick={() => setIsLogin(!isLogin)}
                   className="text-[11px] font-bold text-slate-400 hover:text-white transition-colors"
                 >
@@ -253,7 +254,7 @@ export const AuthView: React.FC<{ onAuth: () => void }> = ({ onAuth }) => {
         <div className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500">© 2026 OMNIRISK 全球系统 · 机密级</div>
         <div className="flex gap-8 pointer-events-auto">
           {['合规性', '协议', '架构'].map(f => (
-            <button key={f} className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors">{f}</button>
+            <button key={f} type="button" data-action={`已打开${f}说明`} className="text-[9px] font-black uppercase tracking-[0.3em] text-slate-500 hover:text-white transition-colors">{f}</button>
           ))}
         </div>
       </footer>

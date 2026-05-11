@@ -452,6 +452,18 @@
   .loading-node circle:nth-child(2),
   .loading-orbit::after,
   .page-visual-grid,
+  .situation-route,
+  .situation-pulse,
+  .risk-card-enter,
+  .risk-dynamic-card,
+  .risk-dynamic-card::before,
+  .risk-event-card::before,
+  .risk-meter-line,
+  .risk-glass-card::after,
+  .risk-visual-point,
+  .risk-visual-point-dot::after,
+  .risk-impact-card,
+  .risk-insight-card,
   .section-scanline,
   .section-meter,
   .hero-particles span,
@@ -479,6 +491,279 @@
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #242c3d;
   border-radius: 4px;
+}
+
+.situation-route {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.72);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 10 16;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+  animation: situationRouteFlow 6s linear infinite;
+}
+
+.situation-route-alt {
+  stroke: rgba(251, 191, 36, 0.76);
+  animation-duration: 7.4s;
+  animation-direction: reverse;
+}
+
+.situation-pulse {
+  animation: situationPulse 1.9s ease-in-out infinite;
+}
+
+.risk-card-enter {
+  animation: riskCardEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.risk-dynamic-card {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.risk-dynamic-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.62) 46%, transparent 56%);
+  opacity: 0;
+  transform: translateX(-130%);
+}
+
+.risk-dynamic-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+}
+
+.risk-dynamic-card:hover::before,
+.risk-impact-card::before {
+  opacity: 0.75;
+  animation: riskCardSheen 2.6s ease-in-out;
+}
+
+.risk-event-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-event-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.12), transparent 48%);
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+.risk-event-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ef4444, #f59e0b);
+  opacity: 0;
+  transform: scaleY(0.38);
+  transform-origin: center;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.risk-event-card-active::before {
+  opacity: 1;
+  animation: riskEventSweep 3.2s ease-in-out infinite;
+}
+
+.risk-event-card-active::after {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.risk-metric-card {
+  min-height: 112px;
+}
+
+.risk-meter-line {
+  width: 100%;
+  transform-origin: left;
+  animation: riskMeterBreath 2.7s ease-in-out infinite;
+}
+
+.risk-glass-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-glass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.45) 42%, transparent 56%);
+  transform: translateX(-120%);
+  animation: riskGlassSweep 4.8s ease-in-out infinite;
+}
+
+.risk-visual-canvas {
+  background-color: #07111f;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0.72));
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+}
+
+.risk-visual-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08), transparent 42%),
+    linear-gradient(180deg, transparent 0%, rgba(239, 68, 68, 0.09) 100%);
+}
+
+.risk-visual-lane {
+  stroke: rgba(148, 163, 184, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 8 12;
+}
+
+.risk-visual-point {
+  z-index: 4;
+  min-width: 150px;
+  transform: translate(-18px, -18px);
+  animation: riskPointEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.risk-visual-point-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.12), 0 0 22px rgba(248, 113, 113, 0.5);
+}
+
+.risk-visual-point-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  animation: riskPointPulse 2s ease-out infinite;
+}
+
+.risk-visual-point-card {
+  margin-left: 14px;
+  margin-top: 13px;
+  max-width: 178px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 9px 10px;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(12px);
+}
+
+.risk-impact-card,
+.risk-insight-card {
+  animation: riskCardEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.risk-impact-card::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444);
+  opacity: 0.78;
+  transform-origin: left;
+  animation: riskTopLine 3.2s ease-in-out infinite;
+}
+
+.risk-highlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-highlight-card::before {
+  content: "";
+  position: absolute;
+  left: -30%;
+  top: 0;
+  height: 100%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: riskHighlightSweep 4s ease-in-out infinite;
+}
+
+@keyframes situationRouteFlow {
+  to { stroke-dashoffset: -156; }
+}
+
+@keyframes situationPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+@keyframes riskCardEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes riskCardSheen {
+  0% { transform: translateX(-130%); }
+  55%, 100% { transform: translateX(130%); }
+}
+
+@keyframes riskEventSweep {
+  0%, 38% { transform: translateX(-100%); opacity: 0; }
+  52% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes riskMeterBreath {
+  0%, 100% { transform: scaleX(0.58); filter: brightness(0.96); }
+  50% { transform: scaleX(1); filter: brightness(1.16); }
+}
+
+@keyframes riskGlassSweep {
+  0%, 54% { transform: translateX(-120%); opacity: 0; }
+  66% { opacity: 1; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+@keyframes riskPointEnter {
+  from { opacity: 0; transform: translate(-18px, -6px) scale(0.92); }
+  to { opacity: 1; transform: translate(-18px, -18px) scale(1); }
+}
+
+@keyframes riskPointPulse {
+  0% { opacity: 0.82; transform: scale(0.38); }
+  70%, 100% { opacity: 0; transform: scale(1.85); }
+}
+
+@keyframes riskTopLine {
+  0%, 100% { transform: scaleX(0.34); opacity: 0.58; }
+  50% { transform: scaleX(1); opacity: 0.9; }
+}
+
+@keyframes riskHighlightSweep {
+  0%, 58% { transform: translateX(0); opacity: 0; }
+  72% { opacity: 1; }
+  100% { transform: translateX(430%); opacity: 0; }
 }
 
 .incident-marker {
